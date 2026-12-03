@@ -206,7 +206,6 @@ public class Fc2LauncherActivity extends Activity {
         b.setTextSize(primary ? 17 : 15);
         b.setAllCaps(false);
         b.setGravity(Gravity.CENTER);
-        b.setMinHeight(dp(58));
         b.setTextColor(primary ? 0xFF1A0F03 : TEXT);
         b.setBackgroundColor(primary ? 0xFFF5A03A : 0xFF2A3140);
         return b;
