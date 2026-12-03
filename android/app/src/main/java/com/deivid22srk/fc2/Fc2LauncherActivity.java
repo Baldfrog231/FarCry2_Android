@@ -198,21 +198,17 @@ public class Fc2LauncherActivity extends Activity {
         v.setOnClickListener(x -> r.run());
     }
 
-    private TextView button(String label, boolean primary) {
-        TextView t = tv(label, 15, TEXT, medium);
-        t.setGravity(Gravity.CENTER);
-        t.setMinHeight(dp(58));
-        t.setPadding(dp(10), dp(10), dp(10), dp(10));
-        t.setLetterSpacing(0.06f);
-        if (primary) {
-            t.setBackground(gradient(0xFFF5A03A, RED_DK, 12));
-            t.setElevation(dp(8));
-            t.setTextSize(17);
-            t.setTextColor(0xFF1A0F03);
-        } else {
-            t.setBackground(shape(0xFF2A3140, 12, 0x99FFFFFF, 1.5f));
-        }
-        return t;
+    private Button button(String label, boolean primary) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setTypeface(medium);
+        b.setTextSize(primary ? 17 : 15);
+        b.setAllCaps(false);
+        b.setGravity(Gravity.CENTER);
+        b.setMinHeight(dp(58));
+        b.setTextColor(primary ? 0xFF1A0F03 : TEXT);
+        b.setBackgroundColor(primary ? 0xFFF5A03A : 0xFF2A3140);
+        return b;
     }
 
     private LinearLayout card() {
