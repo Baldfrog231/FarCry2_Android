@@ -431,9 +431,7 @@ public class Fc2LauncherActivity extends Activity {
 
         sectionTitle(left, "START");
 
-        TextView steps = tv("1  Choose the game folder\n2  Adjust controls and video\n3  PLAY",
-                12, MUTED, regular);
-        steps.setLineSpacing(dp(2), 1f);
+        TextView steps = tv("1 Folder   2 Controls   3 PLAY", 12, MUTED, regular);
         left.addView(steps);
 
         LinearLayout actions = new LinearLayout(this);
@@ -452,13 +450,6 @@ public class Fc2LauncherActivity extends Activity {
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(120), dp(48));
         clp.leftMargin = dp(10);
         actions.addView(cfg, clp);
-
-        statusLine = tv("", 11, MUTED, regular);
-        statusLine.setLineSpacing(dp(2), 1f);
-        LinearLayout.LayoutParams stl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        stl.topMargin = dp(8);
-        left.addView(statusLine, stl);
 
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, dp(180), 1.3f);
         llp.rightMargin = dp(13);
