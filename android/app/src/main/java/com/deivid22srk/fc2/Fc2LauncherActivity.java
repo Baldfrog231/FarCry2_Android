@@ -424,9 +424,15 @@ public class Fc2LauncherActivity extends Activity {
         rowlp.topMargin = dp(20);
         root.addView(row, rowlp);
 
-        /* left: how to start playing */
-        LinearLayout left = card();
-        left.setMinimumHeight(dp(180));
+        /* left: how to start playing. Built directly as a vertical card: each
+         * button gets its own full-width row, so neither can collapse. */
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.VERTICAL);
+        left.setBackground(shape(CARD, 22, CARD_LINE, 1f));
+        left.setElevation(dp(3));
+        int lp = dp(19);
+        left.setPadding(lp, dp(17), lp, dp(17));
+
         sectionTitle(left, "START");
 
         TextView steps = tv("1  Choose the game folder\n2  Adjust controls and video\n3  PLAY",
@@ -434,22 +440,19 @@ public class Fc2LauncherActivity extends Activity {
         steps.setLineSpacing(dp(3), 1f);
         left.addView(steps);
 
-        LinearLayout actions = new LinearLayout(this);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(64));
-        alp.topMargin = dp(18);
-        left.addView(actions, alp);
-
         playButton = button("PLAY", true);
         tap(playButton, this::play);
-        actions.addView(playButton, new LinearLayout.LayoutParams(0, dp(64), 1f));
+        LinearLayout.LayoutParams pbp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(58));
+        pbp.topMargin = dp(18);
+        left.addView(playButton, pbp);
 
         TextView cfg = button("SETTINGS", false);
         tap(cfg, () -> showScreen(true));
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(128), dp(64));
-        clp.leftMargin = dp(12);
-        actions.addView(cfg, clp);
+        LinearLayout.LayoutParams cbp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(58));
+        cbp.topMargin = dp(10);
+        left.addView(cfg, cbp);
 
         statusLine = tv("", 11, MUTED, regular);
         statusLine.setLineSpacing(dp(2), 1f);
@@ -458,7 +461,7 @@ public class Fc2LauncherActivity extends Activity {
         stl.topMargin = dp(14);
         left.addView(statusLine, stl);
 
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.8f);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.3f);
         llp.rightMargin = dp(13);
         row.addView(left, llp);
 
