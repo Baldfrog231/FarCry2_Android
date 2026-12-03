@@ -208,7 +208,7 @@ public class Fc2LauncherActivity extends Activity {
             t.setTextSize(17);
             t.setTextColor(0xFF1A0F03);
         } else {
-            t.setBackground(press(shape(0x12FFFFFF, 100, 0x40FFFFFF, 1.2f)));
+            t.setBackground(press(shape(0x2EFFFFFF, 100, 0x8CFFFFFF, 1.5f)));
         }
         return t;
     }
@@ -373,7 +373,7 @@ public class Fc2LauncherActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         hclp.leftMargin = dp(14);
 
-        TextView kicker = tv("PC 2008 · DUNIA ENGINE · ARM64 NATIVO", 9, RED, medium);
+        TextView kicker = tv("PC 2008 · DUNIA ENGINE · ARM64 NATIVE", 9, RED, medium);
         kicker.setLetterSpacing(0.22f);
         headCol.addView(kicker);
 
@@ -396,7 +396,7 @@ public class Fc2LauncherActivity extends Activity {
         stateDot = new View(this);
         stateDot.setBackground(shape(TONE_IDLE, 100, 0, 0f));
         stateChip.addView(stateDot, new LinearLayout.LayoutParams(dp(9), dp(9)));
-        stateLabel = tv("VERIFICANDO", 9, MUTED, medium);
+        stateLabel = tv("CHECKING", 9, MUTED, medium);
         stateLabel.setLetterSpacing(0.14f);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -406,7 +406,7 @@ public class Fc2LauncherActivity extends Activity {
 
         root.addView(headRow);
 
-        TextView sub = tv("Recompilação estática x86→ARM64 — o executável original rodando nativo, sem emulador.",
+        TextView sub = tv("Static x86→ARM64 recompilation — the original executable running natively, no emulator.",
                 11, MUTED, regular);
         sub.setLineSpacing(dp(2), 1f);
         LinearLayout.LayoutParams subl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -424,9 +424,9 @@ public class Fc2LauncherActivity extends Activity {
 
         /* left: how to start playing */
         LinearLayout left = card();
-        sectionTitle(left, "INICIAR");
+        sectionTitle(left, "START");
 
-        TextView steps = tv("1  Escolha a pasta do jogo\n2  Ajuste os controles e o vídeo\n3  JOGAR",
+        TextView steps = tv("1  Choose the game folder\n2  Adjust controls and video\n3  PLAY",
                 12, MUTED, regular);
         steps.setLineSpacing(dp(3), 1f);
         left.addView(steps);
@@ -438,11 +438,11 @@ public class Fc2LauncherActivity extends Activity {
         alp.topMargin = dp(18);
         left.addView(actions, alp);
 
-        playButton = button("JOGAR", true);
+        playButton = button("PLAY", true);
         tap(playButton, this::play);
         actions.addView(playButton, new LinearLayout.LayoutParams(0, dp(58), 1f));
 
-        TextView cfg = button("AJUSTES", false);
+        TextView cfg = button("SETTINGS", false);
         tap(cfg, () -> showScreen(true));
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(128), dp(58));
         clp.leftMargin = dp(12);
@@ -461,7 +461,7 @@ public class Fc2LauncherActivity extends Activity {
 
         /* right: where the game lives */
         LinearLayout right = card();
-        sectionTitle(right, "PASTA DO JOGO");
+        sectionTitle(right, "GAME FOLDER");
 
         folderText = tv("", 13, TEXT, medium);
         folderText.setMaxLines(2);
@@ -482,7 +482,7 @@ public class Fc2LauncherActivity extends Activity {
         bsl.topMargin = dp(8);
         right.addView(buildStatus, bsl);
 
-        TextView pick = button("ESCOLHER PASTA", false);
+        TextView pick = button("CHOOSE FOLDER", false);
         tap(pick, () -> {
             /* the game reads the folder with plain file calls: ask for file
              * access first (only shown once), then pick */
@@ -505,7 +505,7 @@ public class Fc2LauncherActivity extends Activity {
         striplp.topMargin = dp(16);
         root.addView(strip, striplp);
 
-        stripCard(strip, "CONTROLES", chipTouch);
+        stripCard(strip, "CONTROLS", chipTouch);
         stripCard(strip, "RENDERER", chipRender);
         stripCard(strip, "DRIVER", chipDriver);
 
@@ -574,11 +574,11 @@ public class Fc2LauncherActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         hclp.leftMargin = dp(14);
 
-        TextView kicker = tv("PORT · AJUSTES", 9, RED, medium);
+        TextView kicker = tv("PORT · SETTINGS", 9, RED, medium);
         kicker.setLetterSpacing(0.22f);
         headCol.addView(kicker);
 
-        TextView title = tv("Ajustes", 22, TEXT, black);
+        TextView title = tv("Settings", 22, TEXT, black);
         title.setLetterSpacing(0.02f);
         LinearLayout.LayoutParams tlp2 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -586,7 +586,7 @@ public class Fc2LauncherActivity extends Activity {
         headCol.addView(title, tlp2);
         head.addView(headCol, hclp);
 
-        TextView reset = tv("RESTAURAR", 10, MUTED, medium);
+        TextView reset = tv("RESET", 10, MUTED, medium);
         reset.setLetterSpacing(0.14f);
         reset.setPadding(dp(12), dp(10), dp(12), dp(10));
         reset.setBackground(press(shape(0x0AFFFFFF, 100, 0x1FFFFFFF, 1f)));
@@ -604,12 +604,12 @@ public class Fc2LauncherActivity extends Activity {
 
         /* left card: controls */
         LinearLayout left = card();
-        sectionTitle(left, "CONTROLES");
-        toggle(left, "touch", "Controles de toque", "Camada de toque sobre o jogo: direcional, botões e câmera.", true);
+        sectionTitle(left, "CONTROLS");
+        toggle(left, "touch", "Touch controls", "Touch overlay on the game: D-pad, buttons and camera.", true);
         divider(left);
-        toggle(left, "hudctx", "HUD contextual", "Mostra só o que faz sentido em cada momento: em cutscene, só pular cena; no menu, só navegar; no jogo, todas as ações.", true);
+        toggle(left, "hudctx", "HUD contextual", "Only shows what makes sense at each moment: in cutscenes, just skip; in menus, just navigate; in game, all actions.", true);
         divider(left);
-        toggle(left, "nintendo", "Layout Nintendo", "Troca A/B e X/Y (para quem vem do Switch).", false);
+        toggle(left, "nintendo", "Layout Nintendo", "Swaps A/B and X/Y (for Switch players).", false);
 
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         llp.rightMargin = dp(12);
@@ -617,15 +617,15 @@ public class Fc2LauncherActivity extends Activity {
 
         /* right card: video + diagnostics */
         LinearLayout right = card();
-        sectionTitle(right, "VÍDEO E DIAGNÓSTICO");
-        toggle(right, "vsync", "Sincronia vertical", "Limita o framerate ao do display. Desligue para medir o teto.", true);
+        sectionTitle(right, "VIDEO & DIAGNOSTICS");
+        toggle(right, "vsync", "Vertical sync", "Limits framerate to the display's. Turn off to measure the ceiling.", true);
         divider(right);
-        toggle(right, "fps", "Contador de FPS (DXVK)", "Mostra o FPS do DXVK no canto da tela durante o jogo.", false);
+        toggle(right, "fps", "FPS counter (DXVK)", "Shows DXVK's FPS in the corner during gameplay.", false);
         divider(right);
 
-        TextView l1 = tv("Nível de log", 15, TEXT, medium);
+        TextView l1 = tv("Log level", 15, TEXT, medium);
         right.addView(l1);
-        TextView l2 = tv("Debug grava muito e pesa no framerate — use só para diagnosticar.", 11, MUTED, regular);
+        TextView l2 = tv("Debug logs a lot and hurts framerate — use it only for diagnostics.", 11, MUTED, regular);
         l2.setLineSpacing(dp(2), 1f);
         LinearLayout.LayoutParams l2p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -636,7 +636,7 @@ public class Fc2LauncherActivity extends Activity {
         seg.setOrientation(LinearLayout.HORIZONTAL);
         seg.setBackground(shape(0x0AFFFFFF, 100, 0x1FFFFFFF, 1f));
         seg.setPadding(dp(4), dp(4), dp(4), dp(4));
-        String[] names = {"DESLIGADO", "NORMAL", "DEBUG"};
+        String[] names = {"OFF", "NORMAL", "DEBUG"};
         for (int i = 0; i < names.length; i++) {
             final int level = i;
             TextView chip = tv(names[i], 10, MUTED, medium);
@@ -659,11 +659,11 @@ public class Fc2LauncherActivity extends Activity {
 
         /* full width card: which Vulkan driver the game runs on */
         LinearLayout drv = card();
-        sectionTitle(drv, "DRIVER DE GPU");
+        sectionTitle(drv, "GPU DRIVER");
         drv.addView(tv("Vulkan", 15, TEXT, medium));
-        TextView dsub = tv("Sistema usa o driver da Qualcomm. Um driver importado (Turnip) é usado "
-                + "no lugar dele — resolve bugs e às vezes destrava o jogo em Adreno. O pacote deve ser "
-                + "um .zip contendo libvulkan.so (arm64).", 11, MUTED, regular);
+        TextView dsub = tv("The system uses Qualcomm's driver. An imported driver (Turnip) is used "
+                + "instead — fixes bugs and sometimes unblocks the game on Adreno. The package must be "
+                + "a .zip containing libvulkan.so (arm64).", 11, MUTED, regular);
         dsub.setLineSpacing(dp(2), 1f);
         LinearLayout.LayoutParams dsubp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -686,7 +686,7 @@ public class Fc2LauncherActivity extends Activity {
         dlp.topMargin = dp(8);
         drv.addView(driverList, dlp);
 
-        TextView imp = tv("IMPORTAR DRIVER (.ZIP)", 11, TEXT, medium);
+        TextView imp = tv("IMPORT DRIVER (.ZIP)", 11, TEXT, medium);
         imp.setLetterSpacing(0.10f);
         imp.setGravity(Gravity.CENTER);
         imp.setBackground(press(shape(0x0DFFFFFF, 100, 0x33FFFFFF, 1.2f)));
@@ -738,7 +738,7 @@ public class Fc2LauncherActivity extends Activity {
         }
         logLevel = 1;
         paintLogChips();
-        Toast.makeText(this, "Padrões restaurados", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Defaults restored", Toast.LENGTH_SHORT).show();
     }
 
     private void showScreen(boolean settings) {
@@ -777,7 +777,7 @@ public class Fc2LauncherActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         clp.leftMargin = dp(9);
 
-        TextView a = tv("FEITO POR", 8, DIM, medium);
+        TextView a = tv("MADE BY", 8, DIM, medium);
         a.setLetterSpacing(0.20f);
         col.addView(a);
         TextView n = tv("Hailgames", 14, TEXT, medium);
@@ -795,7 +795,7 @@ public class Fc2LauncherActivity extends Activity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(CHANNEL)));
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "Nenhum app abriu o link", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "No app opened the link", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -909,7 +909,7 @@ public class Fc2LauncherActivity extends Activity {
         if (req != REQ_FOLDER || res != RESULT_OK || data == null || data.getData() == null) return;
         String path = treeToPath(data.getData());
         if (path == null) {
-            folderStatus.setText("Local não é uma pasta comum; escolha no armazenamento interno ou no cartão SD.");
+            folderStatus.setText("Location is not a regular folder; choose one in internal storage or on the SD card.");
             folderStatus.setTextColor(AMBER);
             return;
         }
@@ -947,18 +947,18 @@ public class Fc2LauncherActivity extends Activity {
     private List<String> checkFolder(String path) {
         List<String> bad = new ArrayList<>();
         sawUnreadable = false;
-        if (path == null) { bad.add("nenhuma pasta escolhida"); return bad; }
+        if (path == null) { bad.add("no folder selected"); return bad; }
         File d = new File(path);
-        if (!d.isDirectory()) { bad.add("pasta não encontrada"); return bad; }
+        if (!d.isDirectory()) { bad.add("folder not found"); return bad; }
         File data = findCi(d, "Data_Win32");
-        if (data == null) bad.add("falta a pasta Data_Win32");
-        else if (!data.canRead()) { bad.add("sem permissão para ler Data_Win32"); sawUnreadable = true; }
+        if (data == null) bad.add("missing Data_Win32 folder");
+        else if (!data.canRead()) { bad.add("no permission to read Data_Win32"); sawUnreadable = true; }
         File bin = findCi(d, "bin");
-        if (bin == null) bad.add("falta a pasta bin");
+        if (bin == null) bad.add("missing bin folder");
         else {
-            if (findCi(bin, "farcry2.exe") == null) bad.add("falta bin/farcry2.exe");
-            if (findCi(bin, "Dunia.dll") == null) bad.add("falta bin/Dunia.dll");
-            if (findCi(bin, "binkw32.dll") == null) bad.add("falta bin/binkw32.dll");
+            if (findCi(bin, "farcry2.exe") == null) bad.add("missing bin/farcry2.exe");
+            if (findCi(bin, "Dunia.dll") == null) bad.add("missing bin/Dunia.dll");
+            if (findCi(bin, "binkw32.dll") == null) bad.add("missing bin/binkw32.dll");
         }
         return bad;
     }
@@ -967,23 +967,23 @@ public class Fc2LauncherActivity extends Activity {
         if (folderText == null) return;
         String path = prefs.getString("folder", null);
         folderText.setText(path == null
-                ? "Copie a pasta do jogo (a que tem bin/ e Data_Win32/) para qualquer lugar fora de "
-                  + "Android/data (ex.: Armazenamento interno/Far Cry 2) e escolha aqui."
+                ? "Copy the game folder (the one with bin/ and Data_Win32/) anywhere outside "
+                  + "Android/data (e.g. Internal storage/Far Cry 2) and select it here."
                 : path);
         List<String> bad = checkFolder(path);
         boolean ready = bad.isEmpty();
-        folderStatus.setText(ready ? "●  Pronto para jogar" : "●  " + String.join(" · ", bad));
+        folderStatus.setText(ready ? "●  Ready to play" : "●  " + String.join(" · ", bad));
         folderStatus.setTextColor(ready ? GREEN : AMBER);
         buildStatus.setText(ready ? describeBuild(findCi(new File(new File(path), "bin"), "farcry2.exe")) : "");
         playButton.setEnabled(ready);
         playButton.setAlpha(ready ? 1f : 0.45f);
         if (statusLine != null) {
-            statusLine.setText(ready ? "Tudo certo. Toque em JOGAR." : "Selecione a pasta do jogo para liberar o JOGAR.");
+            statusLine.setText(ready ? "All set. Tap PLAY." : "Select the game folder to enable PLAY.");
             statusLine.setTextColor(ready ? GREEN : MUTED);
         }
         setState(ready ? TONE_READY : TONE_WARN,
-                ready ? "PRONTO" : (path == null ? "SEM PASTA" : "INCOMPLETO"));
-        stripPut(chipTouch, onKey("touch") ? "TOQUE ATIVO" : "TOQUE OFF",
+                ready ? "READY" : (path == null ? "NO FOLDER" : "INCOMPLETE"));
+        stripPut(chipTouch, onKey("touch") ? "TOUCH ON" : "TOUCH OFF",
                  onKey("touch") ? TONE_READY : TONE_IDLE);
         stripPut(chipRender, renderSummary(), TONE_READY);
     }
@@ -1010,7 +1010,7 @@ public class Fc2LauncherActivity extends Activity {
         }
     }
 
-    /* "DXVK" / "Vulkan pré-compilado", from the same prefs the runtime reads. */
+    /* "DXVK" / "precompiled Vulkan", from the same prefs the runtime reads. */
     private String renderSummary() {
         String mode = prefs.getString("render_mode", "dxvk");
         return "aot".equals(mode) ? "VULKAN (AOT)" : "DXVK";
@@ -1031,21 +1031,21 @@ public class Fc2LauncherActivity extends Activity {
         warn = buildWarning(dunia, "Dunia.dll", DUNIA_SIZE, DUNIA_SHA1);
         if (warn != null) return warn;
         return "farcry2.exe + Dunia.dll 1.0.0.1 · SHA-1 " + EXE_SHA1.substring(0, 12)
-                + "… / " + DUNIA_SHA1.substring(0, 12) + "… — este é o build esperado.";
+                + "… / " + DUNIA_SHA1.substring(0, 12) + "… — this is the expected build.";
     }
 
     /* null when the file is the expected build, a warning string otherwise. */
     private String buildWarning(File f, String name, long size, String sha1) {
-        if (f == null) return "Aviso: " + name + " não encontrado.";
+        if (f == null) return "Warning: " + name + " not found.";
         if (f.length() != size) {
-            return "Aviso: " + name + " tem " + f.length() + " bytes; o port foi compilado para "
-                    + size + " bytes (1.0.0.1). Provavelmente não vai rodar.";
+            return "Warning: " + name + " has " + f.length() + " bytes; the port was compiled for "
+                    + size + " bytes (1.0.0.1). It probably won't run.";
         }
         String sha = sha1(f);
         if (sha == null) return "";
         if (!sha.equals(sha1)) {
-            return "Aviso: " + name + " SHA-1 " + sha.substring(0, 12) + "… não é o build de origem ("
-                    + sha1.substring(0, 12) + "…). Provavelmente não vai rodar.";
+            return "Warning: " + name + " SHA-1 " + sha.substring(0, 12) + "… is not the source build ("
+                    + sha1.substring(0, 12) + "…). It probably won't run.";
         }
         return null;
     }
@@ -1156,7 +1156,7 @@ public class Fc2LauncherActivity extends Activity {
     private void refreshDrivers() {
         if (driverList == null) return;
         driverList.removeAllViews();
-        driverList.addView(driverRow("system", "Sistema (Qualcomm)", driverChoice().equals("system"), false));
+        driverList.addView(driverRow("system", "System (Qualcomm)", driverChoice().equals("system"), false));
         for (String n : installedDrivers()) {
             divider(driverList);
             driverList.addView(driverRow(n, n, driverChoice().equals(n), true));
@@ -1171,14 +1171,14 @@ public class Fc2LauncherActivity extends Activity {
         if (driverStatus == null) return;
         String s = lastDriverStatusLine();
         String choice = driverChoice();
-        String nice = choice.equals("system") ? "SISTEMA" : "CUSTOM";
+        String nice = choice.equals("system") ? "SYSTEM" : "CUSTOM";
         if (s == null) {
             driverStatus.setText("");
             stripPut(chipDriver, nice, TONE_IDLE);
             return;
         }
         boolean ok = s.startsWith("ACTIVE") || s.startsWith("system");
-        driverStatus.setText("Última execução: " + s);
+        driverStatus.setText("Last run: " + s);
         driverStatus.setTextColor(ok ? GREEN : AMBER);
         stripPut(chipDriver, ok ? nice : nice + " (fallback)", ok ? TONE_READY : TONE_WARN);
     }
@@ -1219,7 +1219,7 @@ public class Fc2LauncherActivity extends Activity {
         row.addView(t, tlp);
 
         if (removable) {
-            TextView del = tv("REMOVER", 9, MUTED, medium);
+            TextView del = tv("REMOVE", 9, MUTED, medium);
             del.setLetterSpacing(0.12f);
             del.setPadding(dp(10), dp(6), dp(10), dp(6));
             tap(del, () -> deleteDriver(key));
@@ -1242,16 +1242,16 @@ public class Fc2LauncherActivity extends Activity {
 
     private void importDriver() {
         /* Sem filtro de MIME: muitos gerenciadores marcam .zip baixado como
-         * application/octet-stream e com o filtro o arquivo ficava inselecionável.
-         * O conteúdo é validado aqui por magia de bytes, não pelo nome/mime. */
-        android.util.Log.i("fc2-driver", "[import] botão IMPORTAR DRIVER tocado, abrindo seletor");
+         * application/octet-stream and the filter made the file unselectable.
+         * Content is validated here by magic bytes, not by name/mime. */
+        android.util.Log.i("fc2-driver", "[import] IMPORT DRIVER button tapped, opening picker");
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         i.addCategory(Intent.CATEGORY_OPENABLE);
         i.setType("*/*");
         try {
             startActivityForResult(i, REQ_DRIVER);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "Nenhum gerenciador de arquivos encontrado", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "No file manager found", Toast.LENGTH_LONG).show();
         }
     }
 
@@ -1282,7 +1282,7 @@ public class Fc2LauncherActivity extends Activity {
      * sometimes wrapped in another zip, sometimes named libvulkan.adreno.so,
      * sometimes next to icd.d/ metadata that is never used. The first version
      * of this importer rejected most of those variants with a toast that
-     * vanished in 3.5s and left no trace, so "erro ao importar" could not be
+     * vanished in 3.5s and left no trace, so "error importing" could not be
      * diagnosed from a logcat capture at all. This version:
      *   - copies the picked file once (exact size + magic-byte sniffing, so
      *     the provider's stream quirks and mime labels stop mattering),
@@ -1327,13 +1327,13 @@ public class Fc2LauncherActivity extends Activity {
 
     private void unpackDriver(final Uri uri) {
         if (importBusy) {
-            Toast.makeText(this, "Uma importação já está em andamento", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "An import is already in progress", Toast.LENGTH_SHORT).show();
             return;
         }
         importBusy = true;
         openImportLog();
         final String label = displayName(uri);
-        ilog("=== importação iniciada: " + label + " (" + uri + ")");
+        ilog("=== import started: " + label + " (" + uri + ")");
         new Thread(() -> {
             String err = null;
             String okMsg = null;
@@ -1346,8 +1346,8 @@ public class Fc2LauncherActivity extends Activity {
                 int magicLen = 0;
                 try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
                     if (in == null)
-                        throw new java.io.IOException("o Android não deixou abrir o arquivo selecionado"
-                                + " — copie o .zip para a pasta Download e escolha de lá");
+                        throw new java.io.IOException("Android wouldn't open the selected file"
+                                + " — copy the .zip to the Download folder and choose it there");
                     try (java.io.FileOutputStream fo = new java.io.FileOutputStream(bin)) {
                         byte[] buf = new byte[1 << 16];
                         long total = 0;
@@ -1364,41 +1364,41 @@ public class Fc2LauncherActivity extends Activity {
                         size = total;
                     }
                 }
-                ilog("arquivo copiado: " + size + " bytes, magic " + hex(magic, magicLen));
+                ilog("file copied: " + size + " bytes, magic " + hex(magic, magicLen));
                 if (size == 0)
-                    throw new java.io.IOException("o arquivo selecionado está vazio (0 bytes)");
+                    throw new java.io.IOException("the selected file is empty (0 bytes)");
 
                 if (magicLen >= 2 && magic[0] == 'P' && magic[1] == 'K') {
                     okMsg = importFromZip(bin, label);
                 } else if (magicLen >= 6 && magic[0] == 0x37 && magic[1] == 0x7a
                         && magic[2] == (byte) 0xbc && magic[3] == (byte) 0xaf
                         && magic[4] == 0x27 && magic[5] == 0x1c) {
-                    throw new java.io.IOException("o arquivo é um .7z — o app só aceita .zip;"
-                            + " baixe o pacote .zip do driver");
+                    throw new java.io.IOException("the file is a .7z — the app only accepts .zip;"
+                            + " download the driver's .zip package");
                 } else if (magicLen >= 4 && magic[0] == 'R' && magic[1] == 'a'
                         && magic[2] == 'r' && magic[3] == '!') {
-                    throw new java.io.IOException("o arquivo é um .rar — o app só aceita .zip;"
-                            + " baixe o pacote .zip do driver");
+                    throw new java.io.IOException("the file is a .rar — the app only accepts .zip;"
+                            + " download the driver's .zip package");
                 } else if (magicLen >= 4 && magic[0] == 0x7f && magic[1] == 'E'
                         && magic[2] == 'L' && magic[3] == 'F') {
                     okMsg = importFromSo(bin, label);
                 } else {
-                    throw new java.io.IOException("formato desconhecido (" + hex(magic, magicLen)
-                            + ") — o driver deve vir como .zip contendo libvulkan.so");
+                    throw new java.io.IOException("unknown format (" + hex(magic, magicLen)
+                            + ") — the driver must be a .zip containing libvulkan.so");
                 }
             } catch (java.util.zip.ZipException ze) {
-                err = "ZIP inválido ou corrompido: " + ze.getMessage()
-                        + " — baixe o pacote de novo";
-                android.util.Log.e("fc2-driver", "[import] zip inválido", ze);
+                err = "Invalid or corrupt ZIP: " + ze.getMessage()
+                        + " — download the package again";
+                android.util.Log.e("fc2-driver", "[import] invalid zip", ze);
                 if (importLog != null) ze.printStackTrace(importLog);
             } catch (SecurityException se) {
-                err = "o Android negou acesso ao arquivo (" + se.getMessage()
+                err = "Android denied access to the file (" + se.getMessage()
                         + ") — copie o .zip para a pasta Download e escolha de lá";
-                android.util.Log.e("fc2-driver", "[import] acesso negado", se);
+                android.util.Log.e("fc2-driver", "[import] access denied", se);
                 if (importLog != null) se.printStackTrace(importLog);
             } catch (Throwable t) {
                 err = t.getMessage() != null ? t.getMessage() : t.toString();
-                android.util.Log.e("fc2-driver", "[import] falhou", t);
+                android.util.Log.e("fc2-driver", "[import] failed", t);
                 if (importLog != null) t.printStackTrace(importLog);
             } finally {
                 importBusy = false;
@@ -1409,15 +1409,15 @@ public class Fc2LauncherActivity extends Activity {
             runOnUiThread(() -> {
                 try {
                     if (ferr != null) {
-                        ilog("=== importação FALHOU: " + ferr);
-                        Toast.makeText(this, "Importação falhou: " + ferr, Toast.LENGTH_LONG).show();
+                        ilog("=== import FAILED: " + ferr);
+                        Toast.makeText(this, "Import failed: " + ferr, Toast.LENGTH_LONG).show();
                         if (driverStatus != null) {
-                            driverStatus.setText("Falha ao importar: " + ferr
-                                    + (importLogPath != null ? "\nDetalhes: " + importLogPath : ""));
+                            driverStatus.setText("Import failed: " + ferr
+                                    + (importLogPath != null ? "\nDetails: " + importLogPath : ""));
                             driverStatus.setTextColor(AMBER);
                         }
                     } else if (fok != null) {
-                        ilog("=== importação OK: " + fok);
+                        ilog("=== import OK: " + fok);
                         refreshDrivers();
                         if (driverStatus != null) {
                             driverStatus.setText(fok);
@@ -1441,9 +1441,9 @@ public class Fc2LauncherActivity extends Activity {
         tmp.mkdirs();
 
         int files = extractZip(zip, tmp);
-        ilog("zip extraído: " + files + " entradas em " + tmp);
+        ilog("zip extracted: " + files + " entries in " + tmp);
         if (files == 0)
-            throw new java.io.IOException("o ZIP está vazio (0 arquivos dentro)");
+            throw new java.io.IOException("the ZIP is empty (0 files inside)");
 
         File lib = pickDriverLib(tmp, true);
         if (lib == null) {
@@ -1456,10 +1456,10 @@ public class Fc2LauncherActivity extends Activity {
                     File to = new File(f.getParentFile(), f.getName() + "-x");
                     try {
                         int n = extractZip(f, to);
-                        ilog("zip interno extraído: " + f.getName() + " (" + n + " entradas)");
+                        ilog("inner zip extracted: " + f.getName() + " (" + n + " entries)");
                         nested = true;
                     } catch (Exception e) {
-                        ilog("zip interno ignorado (" + f.getName() + "): " + e);
+                        ilog("inner zip ignored (" + f.getName() + "): " + e);
                     }
                 }
             }
@@ -1469,7 +1469,7 @@ public class Fc2LauncherActivity extends Activity {
         if (lib == null) {
             /* odd pack naming: any arm64 .so big enough to be a driver */
             lib = pickDriverLib(tmp, false);
-            if (lib != null) ilog("nenhum libvulkan*.so; usando maior .so arm64 do pacote");
+            if (lib != null) ilog("no libvulkan*.so; using the largest arm64 .so in the package");
         }
 
         if (lib == null) {
@@ -1483,30 +1483,30 @@ public class Fc2LauncherActivity extends Activity {
                 }
                 if (fs.length > 6) top.append(", ...");
             }
-            throw new java.io.IOException("o ZIP não tem libvulkan.so (conteúdo: " + top + ")");
+            throw new java.io.IOException("the ZIP has no libvulkan.so (contents: " + top + ")");
         }
-        ilog("lib escolhida: " + lib.getAbsolutePath() + " (" + lib.length() + " bytes)");
+        ilog("lib selected: " + lib.getAbsolutePath() + " (" + lib.length() + " bytes)");
 
         String bad = elfProblem(lib);
         if (bad != null) throw new java.io.IOException(bad);
 
         File src = lib.getParentFile();
         if (src == null) src = tmp;
-        ilog("instalando de " + src);
+        ilog("installing from " + src);
 
         String name = slug(label);
         File dst = new File(driversDir(), name);
         for (int i = 2; dst.exists(); i++) dst = new File(driversDir(), name + "-" + i);
         if (!src.renameTo(dst) && !copyTree(src, dst))
-            throw new java.io.IOException("não foi possível gravar em " + dst);
+            throw new java.io.IOException("couldn't write to " + dst);
         deleteRecursive(tmp);
         new File(getCacheDir(), "driver-import.bin").delete();
 
         if (!hasDriverLib(dst))
-            throw new java.io.IOException("instalação incompleta em " + dst);
+            throw new java.io.IOException("incomplete installation in " + dst);
 
         prefs.edit().putString("driver", dst.getName()).apply();
-        return "Driver " + dst.getName() + " importado e selecionado. Vale no próximo JOGAR.";
+        return "Driver " + dst.getName() + " imported and selected. Takes effect on next PLAY.";
     }
 
     /* The user picked the .so itself (no zip): validate and install it as its
@@ -1514,12 +1514,12 @@ public class Fc2LauncherActivity extends Activity {
     private String importFromSo(File so, String label) throws java.io.IOException {
         String bad = elfProblem(so);
         if (bad != null) throw new java.io.IOException(bad);
-        ilog("arquivo .so direto: " + so.length() + " bytes");
+        ilog("direct .so file: " + so.length() + " bytes");
         String base = label.toLowerCase().endsWith(".so") ? label.substring(0, label.length() - 3) : label;
         String name = slug(base);
         File dst = new File(driversDir(), name);
         for (int i = 2; dst.exists(); i++) dst = new File(driversDir(), name + "-" + i);
-        if (!dst.mkdirs()) throw new java.io.IOException("não foi possível criar " + dst);
+        if (!dst.mkdirs()) throw new java.io.IOException("couldn't create " + dst);
         /* Keep the library's own name. Calling it libvulkan.so made the Android
          * linker hand back the already-loaded system loader instead (same
          * SONAME), which lost the HMI symbol and produced the "No adapters
@@ -1532,7 +1532,7 @@ public class Fc2LauncherActivity extends Activity {
         }
         new File(getCacheDir(), "driver-import.bin").delete();
         prefs.edit().putString("driver", dst.getName()).apply();
-        return "Driver " + dst.getName() + " importado e selecionado. Vale no próximo JOGAR.";
+        return "Driver " + dst.getName() + " imported and selected. Takes effect on next PLAY.";
     }
 
     /* Best lib candidate in the extracted pack. Prefer a libvulkan* name that
@@ -1593,7 +1593,7 @@ public class Fc2LauncherActivity extends Activity {
     }
 
     /* Null when f is a 64-bit little-endian aarch64 ELF — the only thing the
-     * hooked loader can use — otherwise the reason, in Portuguese, for the
+     * hooked loader can use — otherwise the reason, in English, for the
      * toast and the import log. */
     private static String elfProblem(File f) {
         byte[] h = new byte[20];
@@ -1605,20 +1605,20 @@ public class Fc2LauncherActivity extends Activity {
                 n += r;
             }
         } catch (Exception e) {
-            return "não foi possível ler " + f.getName();
+            return "couldn't read " + f.getName();
         }
         if (n < h.length || h[0] != 0x7f || h[1] != 'E' || h[2] != 'L' || h[3] != 'F')
-            return f.getName() + " não é uma biblioteca ELF";
+            return f.getName() + " is not an ELF library";
         if (h[4] != 2)
-            return f.getName() + " é ELF 32-bit — o driver precisa ser arm64-v8a (64-bit)";
+            return f.getName() + " is 32-bit ELF — the driver must be arm64-v8a (64-bit)";
         if (h[5] != 1)
-            return f.getName() + " é big-endian — o driver precisa ser little-endian";
+            return f.getName() + " is big-endian — the driver must be little-endian";
         int machine = (h[18] & 0xff) | ((h[19] & 0xff) << 8);
         if (machine != 0xB7)
-            return f.getName() + " não é arm64/aarch64 (é " + elfMachineName(machine) + ")";
+            return f.getName() + " is not arm64/aarch64 (it is " + elfMachineName(machine) + ")";
         if (f.length() < 100 * 1024)
-            return f.getName() + " é muito pequeno (" + (f.length() / 1024)
-                    + " KB) para ser um driver Vulkan";
+            return f.getName() + " is too small (" + (f.length() / 1024)
+                    + " KB) to be a Vulkan driver";
         return null;
     }
 
@@ -1636,7 +1636,7 @@ public class Fc2LauncherActivity extends Activity {
     private static String hex(byte[] b, int n) {
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < n; i++) s.append(String.format("%02x", b[i]));
-        return s.length() > 0 ? s.toString() : "vazio";
+        return s.length() > 0 ? s.toString() : "empty";
     }
 
     private static void copy(java.io.InputStream in, java.io.OutputStream out)
@@ -1713,7 +1713,7 @@ public class Fc2LauncherActivity extends Activity {
                 v.write(on("vsync") ? "1\n" : "0\n");
             }
         } catch (Exception ex) {
-            folderStatus.setText("Não foi possível gravar as configurações: " + ex);
+            folderStatus.setText("Couldn't save settings: " + ex);
             folderStatus.setTextColor(AMBER);
             return;
         }
