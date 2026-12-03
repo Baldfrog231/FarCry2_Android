@@ -458,7 +458,7 @@ public class Fc2LauncherActivity extends Activity {
         stl.topMargin = dp(14);
         left.addView(statusLine, stl);
 
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.15f);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.8f);
         llp.rightMargin = dp(13);
         row.addView(left, llp);
 
@@ -496,7 +496,7 @@ public class Fc2LauncherActivity extends Activity {
         plp.topMargin = dp(16);
         right.addView(pick, plp);
 
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.9f);
         rlp.leftMargin = dp(13);
         row.addView(right, rlp);
 
