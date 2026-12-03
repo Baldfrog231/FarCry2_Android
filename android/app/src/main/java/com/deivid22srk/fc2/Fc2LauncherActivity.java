@@ -434,31 +434,34 @@ public class Fc2LauncherActivity extends Activity {
 
         TextView steps = tv("1  Choose the game folder\n2  Adjust controls and video\n3  PLAY",
                 12, MUTED, regular);
-        steps.setLineSpacing(dp(3), 1f);
+        steps.setLineSpacing(dp(2), 1f);
         left.addView(steps);
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+        alp.topMargin = dp(12);
+        left.addView(actions, alp);
 
         playButton = button("PLAY", true);
         tap(playButton, this::play);
-        LinearLayout.LayoutParams pbp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(58));
-        pbp.topMargin = dp(18);
-        left.addView(playButton, pbp);
+        actions.addView(playButton, new LinearLayout.LayoutParams(0, dp(48), 1f));
 
         TextView cfg = button("SETTINGS", false);
         tap(cfg, () -> showScreen(true));
-        LinearLayout.LayoutParams cbp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(58));
-        cbp.topMargin = dp(10);
-        left.addView(cfg, cbp);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(120), dp(48));
+        clp.leftMargin = dp(10);
+        actions.addView(cfg, clp);
 
         statusLine = tv("", 11, MUTED, regular);
         statusLine.setLineSpacing(dp(2), 1f);
         LinearLayout.LayoutParams stl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        stl.topMargin = dp(14);
+        stl.topMargin = dp(8);
         left.addView(statusLine, stl);
 
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.3f);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, dp(180), 1.3f);
         llp.rightMargin = dp(13);
         row.addView(left, llp);
 
