@@ -426,6 +426,7 @@ public class Fc2LauncherActivity extends Activity {
 
         /* left: how to start playing */
         LinearLayout left = card();
+        left.setMinimumHeight(dp(180));
         sectionTitle(left, "START");
 
         TextView steps = tv("1  Choose the game folder\n2  Adjust controls and video\n3  PLAY",
@@ -436,17 +437,17 @@ public class Fc2LauncherActivity extends Activity {
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(58));
+                dp(64));
         alp.topMargin = dp(18);
         left.addView(actions, alp);
 
         playButton = button("PLAY", true);
         tap(playButton, this::play);
-        actions.addView(playButton, new LinearLayout.LayoutParams(dp(210), dp(58)));
+        actions.addView(playButton, new LinearLayout.LayoutParams(0, dp(64), 1f));
 
         TextView cfg = button("SETTINGS", false);
         tap(cfg, () -> showScreen(true));
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(128), dp(58));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(dp(128), dp(64));
         clp.leftMargin = dp(12);
         actions.addView(cfg, clp);
 
