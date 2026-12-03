@@ -468,6 +468,17 @@ public class Fc2LauncherActivity extends Activity {
         LinearLayout right = card();
         sectionTitle(right, "GAME FOLDER");
 
+        TextView pick = button("CHOOSE FOLDER", false);
+        tap(pick, () -> {
+            /* the game reads the folder with plain file calls: ask for file
+             * access first (only shown once), then pick */
+            if (hasStorage()) openPicker();
+            else { pendingPick = true; requestStorage(); }
+        });
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+        plp.topMargin = dp(10);
+        right.addView(pick, plp);
+
         folderText = tv("", 13, TEXT, medium);
         folderText.setMaxLines(2);
         folderText.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
@@ -486,17 +497,6 @@ public class Fc2LauncherActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         bsl.topMargin = dp(8);
         right.addView(buildStatus, bsl);
-
-        TextView pick = button("CHOOSE FOLDER", false);
-        tap(pick, () -> {
-            /* the game reads the folder with plain file calls: ask for file
-             * access first (only shown once), then pick */
-            if (hasStorage()) openPicker();
-            else { pendingPick = true; requestStorage(); }
-        });
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
-        plp.topMargin = dp(16);
-        right.addView(pick, plp);
 
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.9f);
         rlp.leftMargin = dp(13);
