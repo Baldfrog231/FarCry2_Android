@@ -18,6 +18,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
+import android.opengl.GLES20;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -657,9 +658,9 @@ public class Fc2LauncherActivity extends Activity {
         LinearLayout drv = card();
         sectionTitle(drv, "GPU DRIVER");
         drv.addView(tv("Vulkan", 15, TEXT, medium));
-        TextView dsub = tv("The system uses Qualcomm's driver. An imported driver (Turnip) is used "
-                + "instead — fixes bugs and sometimes unblocks the game on Adreno. The package must be "
-                + "a .zip containing libvulkan.so (arm64).", 11, MUTED, regular);
+        TextView dsub = tv("The system uses the device GPU driver (Mali, Adreno, ...). An imported "
+                + "driver (Turnip) can be used instead on Adreno — it fixes bugs and sometimes unblocks "
+                + "the game. The package must be a .zip containing libvulkan.so (arm64).", 11, MUTED, regular);
         dsub.setLineSpacing(dp(2), 1f);
         LinearLayout.LayoutParams dsubp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -1149,10 +1150,21 @@ public class Fc2LauncherActivity extends Activity {
         return out;
     }
 
+    /* Best-effort GPU name for the System driver row: GL_RENDERER when the
+     * launcher happens to have a GL context, otherwise the hardware name. */
+    private String gpuName() {
+        try {
+            String r = GLES20.glGetString(GLES20.GL_RENDERER);
+            if (r != null && !r.isEmpty()) return r;
+        } catch (Throwable ignored) { }
+        String hw = Build.HARDWARE;
+        return hw != null && !hw.isEmpty() ? hw : "GPU";
+    }
+
     private void refreshDrivers() {
         if (driverList == null) return;
         driverList.removeAllViews();
-        driverList.addView(driverRow("system", "System (Qualcomm)", driverChoice().equals("system"), false));
+        driverList.addView(driverRow("system", "System (" + gpuName() + ")", driverChoice().equals("system"), false));
         for (String n : installedDrivers()) {
             divider(driverList);
             driverList.addView(driverRow(n, n, driverChoice().equals(n), true));
