@@ -205,12 +205,12 @@ public class Fc2LauncherActivity extends Activity {
         t.setPadding(dp(10), dp(10), dp(10), dp(10));
         t.setLetterSpacing(0.06f);
         if (primary) {
-            t.setBackground(press(gradient(0xFFF5A03A, RED_DK, 100)));
+            t.setBackground(press(gradient(0xFFF5A03A, RED_DK, 12)));
             t.setElevation(dp(8));
             t.setTextSize(17);
             t.setTextColor(0xFF1A0F03);
         } else {
-            t.setBackground(press(shape(0x2EFFFFFF, 100, 0x8CFFFFFF, 1.5f)));
+            t.setBackground(press(shape(0xFF2A3140, 12, 0x99FFFFFF, 1.5f)));
         }
         return t;
     }
