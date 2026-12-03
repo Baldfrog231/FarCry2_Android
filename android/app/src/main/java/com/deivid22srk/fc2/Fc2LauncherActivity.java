@@ -436,13 +436,13 @@ public class Fc2LauncherActivity extends Activity {
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
+                dp(58));
         alp.topMargin = dp(18);
         left.addView(actions, alp);
 
         playButton = button("PLAY", true);
         tap(playButton, this::play);
-        actions.addView(playButton, new LinearLayout.LayoutParams(0, dp(58), 1f));
+        actions.addView(playButton, new LinearLayout.LayoutParams(dp(210), dp(58)));
 
         TextView cfg = button("SETTINGS", false);
         tap(cfg, () -> showScreen(true));
