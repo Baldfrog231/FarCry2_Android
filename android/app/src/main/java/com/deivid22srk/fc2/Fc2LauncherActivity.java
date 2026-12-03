@@ -201,6 +201,8 @@ public class Fc2LauncherActivity extends Activity {
     private TextView button(String label, boolean primary) {
         TextView t = tv(label, 15, TEXT, medium);
         t.setGravity(Gravity.CENTER);
+        t.setMinHeight(dp(58));
+        t.setPadding(dp(10), dp(10), dp(10), dp(10));
         t.setLetterSpacing(0.06f);
         if (primary) {
             t.setBackground(press(gradient(0xFFF5A03A, RED_DK, 100)));
