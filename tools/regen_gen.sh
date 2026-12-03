@@ -24,15 +24,18 @@ find_file() { for f in "$G"/bin/* "$G"/*; do
 EXE=$(find_file farcry2.exe)
 DUNIA=$(find_file dunia.dll)
 BINK=$(find_file binkw32.dll)
+SDET=$(find_file systemdetection.dll)
 mkdir -p analysis gen
 export LIFT_GAME=fc2
 # discover.py imports peimg.py from tools/, so run it from there.
 (cd tools && python3 discover.py "$EXE" ../analysis/functions_fc2.json)
 (cd tools && python3 discover.py "$DUNIA" ../analysis/functions_dunia.json 10000000)
 (cd tools && python3 discover.py "$BINK" ../analysis/functions_bink.json 09000000)
+(cd tools && python3 discover.py "$SDET" ../analysis/functions_sdet.json 12000000)
 # The engine is 14 MB of code; many small buckets keep each compile unit small
 # (one bucket is one cc1/clang process, and Android runners have little RAM).
 LIFT_FILES=256 python3 tools/lift.py "$EXE" analysis/functions_fc2.json gen fc2
 LIFT_FILES=384 python3 tools/lift.py "$DUNIA" analysis/functions_dunia.json gen dunia 10000000
 LIFT_FILES=24 python3 tools/lift.py "$BINK" analysis/functions_bink.json gen bink 09000000
+LIFT_FILES=24 python3 tools/lift.py "$SDET" analysis/functions_sdet.json gen sdet 12000000
 echo "gen/ is ready: $(ls gen/*.c | wc -l) files, $(du -sh gen | cut -f1)"
