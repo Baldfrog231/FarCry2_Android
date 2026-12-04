@@ -21,7 +21,7 @@ typedef struct {
     int32_t volume, pan;
     uint32_t freq;
     double pos;         /* in frames */
-    int playing, looping, zombie, written, loops_done;
+    int playing, looping, zombie, written, loops_done, id;
     uint32_t guest;     /* guest object */
     /* IDirectSound3DListener / IDirectSound3DBuffer, handed out lazily when the
      * game queries them on a buffer. The parameters are stored faithfully but
@@ -44,6 +44,12 @@ static int buf_live(void) {
 }
 static SDL_AudioDeviceID g_dev;
 static float g_master = 1.0f;
+
+/* Temporary lifecycle trace for the small 48 kHz voice buffers. */
+static void dslog(DSBuf *b, const char *m) {
+    if (b && b->id >= 2 && b->id <= 5) LOG("dsound[%d]: %s", b->id, m);
+}
+#define DSLOG(m) dslog(B, m)
 
 static float db_to_amp(int32_t v) {
     if (v <= -10000) return 0.0f;
@@ -188,6 +194,7 @@ static void buf_destroy(DSBuf *b) {
 /* ---------------- IDirectSoundBuffer8 ---------------- */
 #define B ((DSBuf *)hcom_host(ARG(0)))
 SHIM(dsb_QueryInterface) {
+    DSLOG("QueryInterface");
     /* IDirectSoundBuffer8 / IDirectSoundBuffer: same object. 3D/notify: not supported yet. */
     uint8_t iid[16];
     memcpy(iid, MEM + ARG(1), 16);
@@ -215,10 +222,11 @@ SHIM(dsb_QueryInterface) {
     M32(ARG(2)) = 0;
     RET(E_NOINTERFACE_, 3);
 }
-SHIM(dsb_AddRef) { RET(hcom_addref(ARG(0)), 1); }
+SHIM(dsb_AddRef) { DSLOG("AddRef"); RET(hcom_addref(ARG(0)), 1); }
 SHIM(dsb_Release) {
     uint32_t left;
     DSBuf *b = B;
+    DSLOG("Release");
     if (hcom_release(ARG(0), &left)) buf_destroy(b);
     RET(left, 1);
 }
@@ -261,6 +269,7 @@ SHIM(dsb_GetPan) { M32(ARG(1)) = (uint32_t)B->pan; RET(0, 2); }
 SHIM(dsb_GetFrequency) { M32(ARG(1)) = B->freq ? B->freq : (uint32_t)B->rate; RET(0, 2); }
 SHIM(dsb_GetStatus) {
     DSBuf *b = B;
+    DSLOG("GetStatus");
     M32(ARG(1)) = (b->playing ? 1u : 0u) | (b->playing && b->looping ? 4u : 0u);
     RET(0, 2);
 }
@@ -268,6 +277,7 @@ SHIM(dsb_Initialize) { RET(0x88780082u, 3); } /* DSERR_ALREADYINITIALIZED */
 SHIM(dsb_Lock) {
     /* (this, offset, bytes, p1, n1, p2, n2, flags) */
     DSBuf *b = B;
+    DSLOG("Lock");
     { static int n; if (n++ < 8) LOG("dsound: Lock #%d off %u bytes %u flags %x", n, ARG(1), ARG(2), ARG(7)); }
     uint32_t size = b->d->size;
     uint32_t off = ARG(1), n = ARG(2), fl = ARG(7);
@@ -289,6 +299,7 @@ SHIM(dsb_Lock) {
 }
 SHIM(dsb_Play) {
     DSBuf *b = B;
+    DSLOG("Play");
     { static int n; if (n++ < 24) LOG("dsound: Play(%u bytes, flags %x, %dch %dHz %dbit, vol %d dB, freq %u)", b->d->size, ARG(3), b->channels, b->rate, b->bits, (int)b->volume, b->freq); }
     SDL_LockMutex(g_mix_lock);
     b->playing = 1;
@@ -299,6 +310,7 @@ SHIM(dsb_Play) {
 }
 SHIM(dsb_SetCurrentPosition) {
     DSBuf *b = B;
+    DSLOG("SetCurrentPosition");
     uint32_t bpf = (uint32_t)(b->channels * b->bits / 8);
     SDL_LockMutex(g_mix_lock);
     b->pos = bpf ? (double)(ARG(1) / bpf) : 0;
@@ -307,19 +319,22 @@ SHIM(dsb_SetCurrentPosition) {
 }
 SHIM(dsb_SetFormat) {
     DSBuf *b = B;
+    DSLOG("SetFormat");
     uint32_t w = ARG(1);
     if (w) { b->channels = M16(w + 2); b->rate = (int)M32(w + 4); b->bits = M16(w + 14); }
     RET(0, 2);
 }
 SHIM(dsb_SetVolume) {
     DSBuf *b = B;
+    DSLOG("SetVolume");
     { static int n; if (n++ < 12) LOG("dsound: SetVolume %d dB%s", (int)ARG(1), b->primary ? " (primary)" : ""); }
     b->volume = (int32_t)ARG(1);
     RET(0, 2);
 }
 SHIM(dsb_SetPan) { B->pan = (int32_t)ARG(1); RET(0, 2); }
-SHIM(dsb_SetFrequency) { B->freq = ARG(1); RET(0, 2); }
+SHIM(dsb_SetFrequency) { DSLOG("SetFrequency"); B->freq = ARG(1); RET(0, 2); }
 SHIM(dsb_Stop) {
+    DSLOG("Stop");
     SDL_LockMutex(g_mix_lock);
     B->playing = 0;
     SDL_UnlockMutex(g_mix_lock);
@@ -327,6 +342,7 @@ SHIM(dsb_Stop) {
 }
 SHIM(dsb_Unlock) {
     DSBuf *b = B;
+    DSLOG("Unlock");
     /* shortcut: this build never calls Play on secondary buffers after loading
      * them, so every sound stays silent. Start each written buffer once on
      * unlock; upgrade when the guest's actual Play call is identified. */
@@ -543,7 +559,7 @@ SHIM(ds_CreateSoundBuffer) {
           LOG("dsound: CreateSoundBuffer #%d: %u bytes %dch %dHz %dbit flags %x primary %d",
               n, b->d->size, b->channels, b->rate, b->bits, b->flags, b->primary);
       n++; }
-    __atomic_add_fetch(&g_ds_created, 1, __ATOMIC_RELAXED);
+    b->id = __atomic_add_fetch(&g_ds_created, 1, __ATOMIC_RELAXED);
     M32(ARG(2)) = buf_register(b);
     LOG("dsound: buffer registered, live %d", buf_live());
     RET(0, 4);
