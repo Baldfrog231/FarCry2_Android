@@ -341,7 +341,10 @@ SHIM(dsb_Unlock) {
     RET(0, 5);
 }
 SHIM(dsb_Restore) { RET(0, 1); }
-SHIM(dsb_SetFX) { RET(E_NOTIMPL_, 4); }
+SHIM(dsb_SetFX) {
+    LOG("dsound: SetFX (accepted, effects not applied)");
+    RET(0, 4);
+}
 SHIM(dsb_AcquireResources) { RET(0, 4); }
 SHIM(dsb_GetObjectInPath) { RET(E_NOTIMPL_, 5); }
 #undef B
