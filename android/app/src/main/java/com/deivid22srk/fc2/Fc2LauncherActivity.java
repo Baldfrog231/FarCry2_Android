@@ -1091,14 +1091,13 @@ public class Fc2LauncherActivity extends Activity {
         if (want.equals(readSmall(marker))) return;
         try {
             String[] names = getAssets().list("icons");
-            if (names == null) return;
-            for (String n : names) copyAsset("icons/" + n, new File(dst, n));
-            try (OutputStream out = new FileOutputStream(marker)) {
-                out.write(want.getBytes("UTF-8"));
-            }
+            if (names != null) for (String n : names) copyAsset("icons/" + n, new File(dst, n));
         } catch (Exception ignored) {
             /* no pack: the overlay falls back to plain discs */
         }
+        try (OutputStream out = new FileOutputStream(marker)) {
+            out.write(want.getBytes("UTF-8"));
+        } catch (Exception ignored) { }
     }
 
     private static String readSmall(File f) {
