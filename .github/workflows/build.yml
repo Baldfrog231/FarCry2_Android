@@ -43,6 +43,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Preflight Python tools
+        run: python3 -m py_compile tools/*.py
+
       - name: JDK 17
         uses: actions/setup-java@v4
         with:
@@ -94,6 +97,18 @@ jobs:
             echo "gen/ present: building the full APK ($(ls gen/*.c | wc -l) C files)"
           fi
 
+      - name: Preflight gen tables
+        run: |
+          set -euo pipefail
+          for t in fc2 dunia bink sdet; do
+            test -f "gen/${t}_table.c"
+            grep -q "g_fn_table_${t}" "gen/${t}_table.c"
+          done
+          if ! grep -q 'Placeholder' gen/sdet_table.c; then
+            grep -q 'g_fn_count_sdet = [1-9]' gen/sdet_table.c
+          fi
+          echo "gen tables present: $(ls gen/*_table.c | tr '\n' ' ')"
+
       - name: Build APK
         working-directory: android
         env:
@@ -121,6 +136,7 @@ jobs:
       # (fc2-site/config.js -> APK_URL). Nothing else has to learn about a new
       # build: the tag and the asset name never change.
       - name: Publish APK to the apk-latest release
+        if: ${{ vars.GEN_REPO == '' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}

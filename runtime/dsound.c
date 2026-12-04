@@ -21,7 +21,7 @@ typedef struct {
     int32_t volume, pan;
     uint32_t freq;
     double pos;         /* in frames */
-    int playing, looping, zombie, written;
+    int playing, looping, zombie, written, loops_done;
     uint32_t guest;     /* guest object */
     /* IDirectSound3DListener / IDirectSound3DBuffer, handed out lazily when the
      * game queries them on a buffer. The parameters are stored faithfully but
@@ -36,7 +36,7 @@ typedef struct {
 static HComClass k_ds8, k_dsb, k_ds3dl, k_ds3db;
 static SDL_mutex *g_mix_lock;
 static DSBuf *g_bufs[MAX_BUFFERS];
-static int g_ds_created, g_ds_destroyed;
+static int g_ds_created, g_ds_destroyed; /* updated with __atomic builtins */
 static int buf_live(void) {
     int n = 0;
     for (int k = 0; k < MAX_BUFFERS; k++) if (g_bufs[k]) n++;
@@ -82,8 +82,12 @@ static void mix_cb(void *ud, Uint8 *stream, int len) {
             out[2 * i + 1] += r * rv;
             b->pos += step;
             if (b->pos >= nframes) {
-                if (b->looping) b->pos -= nframes;
-                else { b->pos = 0; b->playing = 0; break; }
+                if (b->looping) {
+                    b->pos -= nframes;
+                    /* A released looping buffer must not stay forever. Let it
+                     * finish one more pass, then the reaper frees it. */
+                    if (b->zombie && ++b->loops_done >= 1) { b->playing = 0; break; }
+                } else { b->pos = 0; b->playing = 0; break; }
             }
         }
     }
@@ -122,7 +126,9 @@ static void mix_cb(void *ud, Uint8 *stream, int len) {
         }
         SDL_UnlockMutex(g_mix_lock);
         LOG("audio: %d buffers (%d primary), %d playing, created %d destroyed %d",
-            live, prim, play, g_ds_created, g_ds_destroyed);
+            live, prim, play,
+            __atomic_load_n(&g_ds_created, __ATOMIC_RELAXED),
+            __atomic_load_n(&g_ds_destroyed, __ATOMIC_RELAXED));
     }
 }
 
@@ -155,7 +161,7 @@ static uint32_t buf_register(DSBuf *b) {
 }
 
 static void buf_destroy(DSBuf *b) {
-    g_ds_destroyed++;
+    __atomic_add_fetch(&g_ds_destroyed, 1, __ATOMIC_RELAXED);
     { static int n;
       if (n < 24)
           LOG("dsound: destroy buffer %u bytes, primary %d, playing %d (created %d destroyed %d)",
@@ -287,6 +293,7 @@ SHIM(dsb_Play) {
     SDL_LockMutex(g_mix_lock);
     b->playing = 1;
     b->looping = (ARG(3) & 1) != 0;
+    b->loops_done = 0;
     SDL_UnlockMutex(g_mix_lock);
     RET(0, 4);
 }
@@ -533,7 +540,7 @@ SHIM(ds_CreateSoundBuffer) {
           LOG("dsound: CreateSoundBuffer #%d: %u bytes %dch %dHz %dbit flags %x primary %d",
               n, b->d->size, b->channels, b->rate, b->bits, b->flags, b->primary);
       n++; }
-    g_ds_created++;
+    __atomic_add_fetch(&g_ds_created, 1, __ATOMIC_RELAXED);
     M32(ARG(2)) = buf_register(b);
     LOG("dsound: buffer registered, live %d", buf_live());
     RET(0, 4);
@@ -554,6 +561,9 @@ SHIM(ds_DuplicateSoundBuffer) {
     *b = *src;
     b->d->refs++;
     b->playing = 0;
+    b->zombie = 0;
+    b->written = 0;
+    b->loops_done = 0;
     b->pos = 0;
     b->listener = 0;
     b->buf3d = 0;

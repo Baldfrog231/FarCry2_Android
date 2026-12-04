@@ -17,7 +17,8 @@ A senha do dashboard do 9router fica FORA do site e do repositorio: ela vem de
 
 Uso:
     python3 tools/apply_api_keys.py            # aplica tudo que esta pending
-    python3 tools/apply_api_keys.py --dry-run  # so valida, nao adiciona
+    python3 tools/apply_api_keys.py            # so valida (padrao)
+    python3 tools/apply_api_keys.py --apply    # adiciona (maximo 5 por execucao)
     python3 tools/apply_api_keys.py --check    # apenas conta as pendentes
 
 Arquivo de configuracao (~/.config/fc2-9router.env):
@@ -186,7 +187,8 @@ def add_key(conf, opener, url, node, api_key, label, dry=False):
 # ------------------------------------------------------------------ main ---
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dry-run", action="store_true", help="valida mas nao adiciona")
+    ap.add_argument("--apply", action="store_true", help="adiciona as chaves (sem isto so valida)")
+    ap.add_argument("--limit", type=int, default=5, help="maximo de chaves por execucao")
     ap.add_argument("--check", action="store_true", help="so conta as pendentes")
     args = ap.parse_args()
 
@@ -210,30 +212,32 @@ def main():
     print(f"provider node: {node['name']} ({node['id']})")
 
     added = invalid = failed = 0
-    for k in pend:
+    if not args.apply:
+        print("somente validacao; use --apply para adicionar (limite %d)" % args.limit)
+    for k in pend[:max(1, args.limit)]:
         kid, key = k["id"], k["api_key"]
-        masked = key[:4] + "..." + key[-4:]
+        label = f"id={kid}"
         ok, why = validate_key(key)
         if not ok:
-            print(f"  [{masked}] invalida: {why}")
+            print(f"  [{label}] invalida: {why}")
             sb_patch(conf, "fc2_api_keys", f"id=eq.{kid}", {"status": "invalid", "error": why})
             invalid += 1
             continue
-        st, resp = add_key(conf, opener, url, node, key, k.get("label"), args.dry_run)
+        st, resp = add_key(conf, opener, url, node, key, k.get("label"), not args.apply)
         if st in (200, 201):
-            note = "validada (dry-run)" if args.dry_run else "adicionada ao 9router"
-            print(f"  [{masked}] {note}")
-            if not args.dry_run:
+            note = "validada (sem --apply)" if not args.apply else "adicionada ao 9router"
+            print(f"  [{label}] {note}")
+            if args.apply:
                 sb_patch(conf, "fc2_api_keys", f"id=eq.{kid}",
                          {"status": "added", "error": None, "applied_at": "now()"})
             added += 1
         elif st == 409:
-            print(f"  [{masked}] ja existia no 9router")
+            print(f"  [{label}] ja existia no 9router")
             sb_patch(conf, "fc2_api_keys", f"id=eq.{kid}",
                      {"status": "added", "error": "ja existia"})
             added += 1
         else:
-            print(f"  [{masked}] erro ao adicionar: {st} {str(resp)[:160]}")
+            print(f"  [{label}] erro ao adicionar: {st} {str(resp)[:160]}")
             failed += 1
 
     print(f"resultado: {added} adicionadas, {invalid} invalidas, {failed} com erro")

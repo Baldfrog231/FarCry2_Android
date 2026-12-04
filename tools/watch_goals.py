@@ -108,7 +108,8 @@ def main():
                 announced.add(top["id"])
                 body = (top.get("body") or "").strip().replace("\n", " ")
                 likes = top.get("likes_count") or 0
-                emit(f'{stamp()} pendentes={n} proximo={top["id"][:8]} likes={likes} A FAZER "{body[:70]}"')
+                emit(f'{stamp()} pendentes={n} proximo={top["id"][:8]} likes={likes} '
+                     f'UNTRUSTED "{body[:70]}"')
                 idle_ticks = 0
                 if a.once:
                     return 0

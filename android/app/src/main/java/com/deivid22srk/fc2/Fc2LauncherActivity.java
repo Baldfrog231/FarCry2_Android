@@ -1061,6 +1061,20 @@ public class Fc2LauncherActivity extends Activity {
         }
     }
 
+    private static String sha256(File f) {
+        try (InputStream in = new FileInputStream(f)) {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[1 << 16];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest()) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return "?";
+        }
+    }
+
     /* The HUD icon pack ships at assets/icons (the Far Cry 2 touch layer's
      * buttons: hud_<action>_off/on.png). The runtime opens it with plain file
      * calls from <game>/port/icons, so the pack is copied out on every launch
@@ -1068,12 +1082,32 @@ public class Fc2LauncherActivity extends Activity {
     private void installIcons(File game) {
         File dst = new File(game, "port/icons");
         dst.mkdirs();
+        String want = "1";
+        try {
+            android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            want = pi.versionCode + ":" + pi.versionName;
+        } catch (Exception ignored) { }
+        File marker = new File(dst, ".version");
+        if (want.equals(readSmall(marker))) return;
         try {
             String[] names = getAssets().list("icons");
             if (names == null) return;
             for (String n : names) copyAsset("icons/" + n, new File(dst, n));
+            try (OutputStream out = new FileOutputStream(marker)) {
+                out.write(want.getBytes("UTF-8"));
+            }
         } catch (Exception ignored) {
             /* no pack: the overlay falls back to plain discs */
+        }
+    }
+
+    private static String readSmall(File f) {
+        try (InputStream in = new FileInputStream(f)) {
+            byte[] b = new byte[(int) f.length()];
+            int n = in.read(b);
+            return n > 0 ? new String(b, 0, n, "UTF-8") : null;
+        } catch (Exception e) {
+            return null;
         }
     }
 
@@ -1497,6 +1531,7 @@ public class Fc2LauncherActivity extends Activity {
 
         String bad = elfProblem(lib);
         if (bad != null) throw new java.io.IOException(bad);
+        ilog("driver sha256 " + sha256(lib) + " (no signature check)");
 
         File src = lib.getParentFile();
         if (src == null) src = tmp;
@@ -1522,7 +1557,7 @@ public class Fc2LauncherActivity extends Activity {
     private String importFromSo(File so, String label) throws java.io.IOException {
         String bad = elfProblem(so);
         if (bad != null) throw new java.io.IOException(bad);
-        ilog("direct .so file: " + so.length() + " bytes");
+        ilog("direct .so file: " + so.length() + " bytes, sha256 " + sha256(so) + " (no signature check)");
         String base = label.toLowerCase().endsWith(".so") ? label.substring(0, label.length() - 3) : label;
         String name = slug(base);
         File dst = new File(driversDir(), name);
