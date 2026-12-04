@@ -489,13 +489,16 @@ SHIM(DeleteCriticalSection) {
 SHIM(EnterCriticalSection) {
     uint32_t cs = ARG(0);
     pthread_mutex_lock(cs_get(c, cs));
-    M32(cs + 8)++; /* RecursionCount, read by some CRT code */
+    uint32_t rec = ++M32(cs + 8); /* RecursionCount, read by some CRT code */
     M32(cs + 0xC) = M32(TEB(c) + 0x24);
+    if (cs == 0x115A6090u && rec == 1) LOG("cs sound: enter tid %u", M32(cs + 0xC));
     RET(0, 1);
 }
 SHIM(LeaveCriticalSection) {
     uint32_t cs = ARG(0);
-    if (--M32(cs + 8) == 0) M32(cs + 0xC) = 0;
+    uint32_t rec = --M32(cs + 8);
+    if (rec == 0) M32(cs + 0xC) = 0;
+    if (cs == 0x115A6090u && rec == 0) LOG("cs sound: leave tid %u", M32(TEB(c) + 0x24));
     pthread_mutex_unlock(cs_get(c, cs));
     RET(0, 1);
 }
@@ -744,6 +747,17 @@ SHIM(CreateFileA) {
     }
     if (fl & O_CREAT) mkdirs_for(host);
     int fd = open(host, fl, 0644);
+    { struct stat st;
+      /* Windows refuses to open a directory without FILE_FLAG_BACKUP_SEMANTICS.
+       * Letting it through made the sound thread read a directory and shut
+       * the whole sound engine down. */
+      if (fd >= 0 && fstat(fd, &st) == 0 && S_ISDIR(st.st_mode) && !(ARG(5) & 0x02000000u)) {
+          LOG("CreateFileA %s: directory refused without backup semantics (Windows behavior)", host);
+          close(fd);
+          fd = -1;
+          errno = EACCES;
+      }
+    }
     TRACE("CreateFileA %s -> %s fd=%d", name, host, fd);
     if (fd >= 0 && (fl & O_ACCMODE) == O_RDONLY && strstr(host, "/CachedShaders/")) {
         static uint32_t s_cache_hits;
@@ -2049,9 +2063,18 @@ SHIM(GetFullPathNameW) {
 
 SHIM(TryEnterCriticalSection) {
     uint32_t cs = ARG(0);
-    if (pthread_mutex_trylock(cs_get(c, cs))) RET(0, 1);
-    M32(cs + 8)++;
+    if (pthread_mutex_trylock(cs_get(c, cs))) {
+        if (cs == 0x115A6090u) {
+            static int n;
+            if (n++ < 8)
+                LOG("cs sound: try failed, owner %u rec %d caller %u",
+                    M32(cs + 0xC), (int)M32(cs + 8), M32(TEB(c) + 0x24));
+        }
+        RET(0, 1);
+    }
+    uint32_t rec = ++M32(cs + 8);
     M32(cs + 0xC) = M32(TEB(c) + 0x24);
+    if (cs == 0x115A6090u && rec == 1) LOG("cs sound: try-enter tid %u", M32(cs + 0xC));
     RET(1, 1);
 }
 SHIM(InitializeCriticalSectionAndSpinCount) {
