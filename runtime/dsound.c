@@ -446,7 +446,17 @@ static const ShimFn k_ds3dl_fns[] = {
     shim_ds3dl_SetRolloffFactor, shim_ds3dl_SetVelocity, shim_ds3dl_CommitDeferredSettings,
 };
 
+/* IDirectSound3DBuffer derives from IDirectSoundBuffer: the base vtable comes
+ * first, otherwise Play/Lock on a 3D interface pointer silently hit a 3D
+ * method and the game never emits a single sample. */
 static const ShimFn k_ds3db_fns[] = {
+    shim_dsb_QueryInterface, shim_dsb_AddRef, shim_dsb_Release,
+    shim_dsb_GetCaps, shim_dsb_GetCurrentPosition, shim_dsb_GetFormat,
+    shim_dsb_GetVolume, shim_dsb_GetPan, shim_dsb_GetFrequency, shim_dsb_GetStatus,
+    shim_dsb_Initialize, shim_dsb_Lock, shim_dsb_Play, shim_dsb_SetCurrentPosition,
+    shim_dsb_SetFormat, shim_dsb_SetVolume, shim_dsb_SetPan, shim_dsb_SetFrequency,
+    shim_dsb_Stop, shim_dsb_Unlock, shim_dsb_Restore, shim_dsb_SetFX,
+    shim_dsb_AcquireResources, shim_dsb_GetObjectInPath,
     shim_ds3d_QueryInterface, shim_ds3d_AddRef, shim_ds3d_Release,
     shim_ds3db_GetAllParameters, shim_ds3db_GetConeAngles, shim_ds3db_GetConeOrientation,
     shim_ds3db_GetConeOutsideVolume, shim_ds3db_GetMaxDistance, shim_ds3db_GetMinDistance,
