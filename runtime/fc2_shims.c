@@ -1206,8 +1206,17 @@ SHIM(EnumerateLoadedModules64) { RET(0, 3); }
 /* ---- EAX Unified: report "no EAX device" so the engine uses DirectSound8. ---- */
 SHIM(EAXDirectSoundCreate8) { once("EAX.DLL!#6 EAXDirectSoundCreate8 (no EAX; DirectSound8 fallback)"); RET(0x88780082u, 3); }
 
-/* ---- DirectSound enumeration (ordinal #2): no devices, default is used. ---- */
-SHIM(DirectSoundEnumerateA) { RET(0, 2); }
+/* ---- DirectSound enumeration (ordinal #2): report one device so the engine
+ * does not conclude the machine has no audio output and skip all playback. ---- */
+SHIM(DirectSoundEnumerateA) {
+    uint32_t cb = ARG(0), ctx = ARG(1);
+    if (!cb) RET(0, 2);
+    uint32_t desc = gstrdup("Port DirectSound (SDL2)"), drv = gstrdup("port");
+    uint32_t args[4] = {0, desc, drv, ctx};
+    uint32_t more = rt_invoke(c, cb, 4, args);
+    LOG("dsound: enumerated one device (callback %u)", more);
+    RET(0, 2);
+}
 
 /* ---- winmm ---- */
 SHIM(waveOutGetDevCapsA) { RET(6, 3); } /* MMSYSERR_NODRIVER */
