@@ -47,7 +47,7 @@ static float g_master = 1.0f;
 
 /* Temporary lifecycle trace for the small 48 kHz voice buffers. */
 static void dslog(DSBuf *b, const char *m) {
-    if (b && b->id >= 2 && b->id <= 5) LOG("dsound[%d]: %s", b->id, m);
+    if (b && b->id >= 1 && b->id <= 5) LOG("dsound[%d]: %s", b->id, m);
 }
 #define DSLOG(m) dslog(B, m)
 
@@ -170,8 +170,8 @@ static void buf_destroy(DSBuf *b) {
     __atomic_add_fetch(&g_ds_destroyed, 1, __ATOMIC_RELAXED);
     { static int n;
       if (n < 24)
-          LOG("dsound: destroy buffer %u bytes, primary %d, playing %d (created %d destroyed %d)",
-              b->d ? b->d->size : 0, b->primary, b->playing, g_ds_created, g_ds_destroyed);
+          LOG("dsound: destroy buffer id %d, %u bytes, primary %d, playing %d (created %d destroyed %d)",
+              b->id, b->d ? b->d->size : 0, b->primary, b->playing, g_ds_created, g_ds_destroyed);
       n++; }
     SDL_LockMutex(g_mix_lock);
     /* DirectSound keeps a buffer audible after the game releases its COM
