@@ -67,7 +67,10 @@ void decode_block(D3DFORMAT f, const uint8_t *b, uint8_t *out, int pitch, int w,
             col[3][k] = (uint8_t)((col[0][k] + 2 * col[1][k]) / 3);
         }
     } else {
-        for (int k = 0; k < 3; k++) { col[2][k] = (uint8_t)((col[0][k] + col[1][k]) / 2); col[3][k] = 0; }
+        for (int k = 0; k < 3; k++) {
+            col[2][k] = (uint8_t)((col[0][k] + col[1][k]) / 2);
+            col[3][k] = 0; /* DXT1 index 3 is transparent black, not averaged colour */
+        }
         col[3][3] = 0;
     }
     uint32_t idx = (uint32_t)(cb[4] | cb[5] << 8 | cb[6] << 16 | (uint32_t)cb[7] << 24);

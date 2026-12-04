@@ -21,7 +21,7 @@ typedef struct {
     int32_t volume, pan;
     uint32_t freq;
     double pos;         /* in frames */
-    int playing, looping;
+    int playing, looping, zombie;
     uint32_t guest;     /* guest object */
     /* IDirectSound3DListener / IDirectSound3DBuffer, handed out lazily when the
      * game queries them on a buffer. The parameters are stored faithfully but
@@ -88,6 +88,19 @@ static void mix_cb(void *ud, Uint8 *stream, int len) {
         }
     }
     SDL_UnlockMutex(g_mix_lock);
+    /* Free released buffers once they finish playing. */
+    SDL_LockMutex(g_mix_lock);
+    for (int k = 0; k < MAX_BUFFERS; k++) {
+        DSBuf *b = g_bufs[k];
+        if (!b || !b->zombie || b->playing) continue;
+        g_bufs[k] = NULL;
+        if (--b->d->refs == 0) {
+            if (b->d->data) gfree(b->d->data);
+            free(b->d);
+        }
+        free(b);
+    }
+    SDL_UnlockMutex(g_mix_lock);
     for (int i = 0; i < 2 * frames; i++) {
         if (out[i] > 1.0f) out[i] = 1.0f;
         else if (out[i] < -1.0f) out[i] = -1.0f;
@@ -146,6 +159,13 @@ static void buf_destroy(DSBuf *b) {
               b->d ? b->d->size : 0, b->primary, b->playing, g_ds_created, g_ds_destroyed);
       n++; }
     SDL_LockMutex(g_mix_lock);
+    /* DirectSound keeps a buffer audible after the game releases its COM
+     * pointer. Retire it only when the mixer has finished playing it. */
+    if (b->playing && !b->primary && g_dev) {
+        b->zombie = 1;
+        SDL_UnlockMutex(g_mix_lock);
+        return;
+    }
     for (int k = 0; k < MAX_BUFFERS; k++)
         if (g_bufs[k] == b) g_bufs[k] = NULL;
     SDL_UnlockMutex(g_mix_lock);
