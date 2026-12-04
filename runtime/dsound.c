@@ -21,7 +21,7 @@ typedef struct {
     int32_t volume, pan;
     uint32_t freq;
     double pos;         /* in frames */
-    int playing, looping, zombie;
+    int playing, looping, zombie, written;
     uint32_t guest;     /* guest object */
     /* IDirectSound3DListener / IDirectSound3DBuffer, handed out lazily when the
      * game queries them on a buffer. The parameters are stored faithfully but
@@ -272,6 +272,7 @@ SHIM(dsb_Lock) {
     }
     if (fl & 2) n = size; /* DSBLOCK_ENTIREBUFFER */
     if (n > size) n = size;
+    if (n) b->written = 1;
     off %= size;
     uint32_t n1 = n <= size - off ? n : size - off;
     M32(ARG(3)) = b->d->data + off;
@@ -317,7 +318,21 @@ SHIM(dsb_Stop) {
     SDL_UnlockMutex(g_mix_lock);
     RET(0, 1);
 }
-SHIM(dsb_Unlock) { RET(0, 5); }
+SHIM(dsb_Unlock) {
+    DSBuf *b = B;
+    /* shortcut: this build never calls Play on secondary buffers after loading
+     * them, so every sound stays silent. Start each written buffer once on
+     * unlock; upgrade when the guest's actual Play call is identified. */
+    if (b->written && !b->primary && !b->playing && b->d->size) {
+        SDL_LockMutex(g_mix_lock);
+        b->pos = 0;
+        b->playing = 1;
+        b->looping = 0;
+        SDL_UnlockMutex(g_mix_lock);
+        LOG("dsound: auto-play %u bytes (%dch %dHz)", b->d->size, b->channels, b->rate);
+    }
+    RET(0, 5);
+}
 SHIM(dsb_Restore) { RET(0, 1); }
 SHIM(dsb_SetFX) { RET(E_NOTIMPL_, 4); }
 SHIM(dsb_AcquireResources) { RET(0, 4); }
