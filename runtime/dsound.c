@@ -139,7 +139,10 @@ static void audio_open(void) {
     g_dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
     rt_host_affinity_end();
     if (!g_dev) LOG("audio: SDL_OpenAudioDevice failed: %s (continuing silently)", SDL_GetError());
-    else SDL_PauseAudioDevice(g_dev, 0);
+    else {
+        LOG("audio: device %u Hz %d ch ready", have.freq, have.channels);
+        SDL_PauseAudioDevice(g_dev, 0);
+    }
 }
 
 static uint32_t buf_register(DSBuf *b) {
@@ -279,7 +282,7 @@ SHIM(dsb_Lock) {
 }
 SHIM(dsb_Play) {
     DSBuf *b = B;
-    { static int n; if (n++ < 24) LOG("dsound: Play(%u bytes, flags %x, %dch %dHz %dbit)", b->d->size, ARG(3), b->channels, b->rate, b->bits); }
+    { static int n; if (n++ < 24) LOG("dsound: Play(%u bytes, flags %x, %dch %dHz %dbit, vol %d dB, freq %u)", b->d->size, ARG(3), b->channels, b->rate, b->bits, (int)b->volume, b->freq); }
     SDL_LockMutex(g_mix_lock);
     b->playing = 1;
     b->looping = (ARG(3) & 1) != 0;
@@ -300,7 +303,12 @@ SHIM(dsb_SetFormat) {
     if (w) { b->channels = M16(w + 2); b->rate = (int)M32(w + 4); b->bits = M16(w + 14); }
     RET(0, 2);
 }
-SHIM(dsb_SetVolume) { B->volume = (int32_t)ARG(1); RET(0, 2); }
+SHIM(dsb_SetVolume) {
+    DSBuf *b = B;
+    { static int n; if (n++ < 12) LOG("dsound: SetVolume %d dB%s", (int)ARG(1), b->primary ? " (primary)" : ""); }
+    b->volume = (int32_t)ARG(1);
+    RET(0, 2);
+}
 SHIM(dsb_SetPan) { B->pan = (int32_t)ARG(1); RET(0, 2); }
 SHIM(dsb_SetFrequency) { B->freq = ARG(1); RET(0, 2); }
 SHIM(dsb_Stop) {
